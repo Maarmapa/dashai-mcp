@@ -80,7 +80,6 @@ def train(dataset_id: int, target: str, features: list[str], metrics: list[str],
     run_id = run["id"]
 
     # 3. Enqueue (form data, not JSON).
-    from urllib.parse import urlencode
     job = httpx.post(
         f"{BASE}/job/",
         data={"job_type": "ModelJob", "kwargs": json.dumps({"run_id": run_id})},
@@ -94,8 +93,7 @@ def train(dataset_id: int, target: str, features: list[str], metrics: list[str],
 def poll(job_id: str, timeout: float = 300.0) -> None:
     deadline = time.time() + timeout
     while time.time() < deadline:
-        r = _get(f"job/{job_id}") if False else None
-        status = httpx.get(f"{BASE}/job/{job_id}", timeout=30.0).json().get("status")
+        status = _get(f"job/{job_id}").get("status")
         if status in ("finished", "error"):
             print(f"job {job_id}: {status}")
             return
@@ -127,5 +125,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-EOF
-echo "creado"; python3 -c "import ast; ast.parse(open('scripts/train_rest.py').read()); print('sintaxis OK')"
