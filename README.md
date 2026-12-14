@@ -16,10 +16,18 @@ It gives an agent the same surface dashAI gives a person through its GUI: look a
 
 ## Status
 
-**v0.2.2 — verified against a running dashAI 0.9.7.post1.** Deterministic tests
+**v0.3.1 — last verified end to end against dashAI 0.9.7.post1.** Deterministic tests
 (including the predict two-step path) plus live runs: `dashai_train_model` →
 `dashai_job_status` → `dashai_get_run` with metrics, and `dashai_predict` →
 `dashai_job_status` finished.
+
+dashAI **0.10.0** made `evaluation_strategy` required on `POST /model-session/`.
+dashAI **0.11.0** (current `production`) also replaced `input_columns` /
+`output_columns` with `column_roles` and rejects the old fields (`extra=forbid`).
+On those releases `dashai_train_model` fails with 422. `dashai_server_info`
+reports `compatibility.status = mismatch` when it can read `/api/v1/openapi.json`.
+A fix for 0.11.0 is proposed in [pull request #5](https://github.com/Maarmapa/dashai-mcp/pull/5).
+It is not merged, and its CI has not run.
 
 ### Live tabular run (seed `students`)
 
