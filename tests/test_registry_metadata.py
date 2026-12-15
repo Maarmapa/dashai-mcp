@@ -15,11 +15,30 @@ from __future__ import annotations
 import json
 import pathlib
 import re
-import tomllib
 
 import pytest
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
+
+
+def _version_de_pyproject(texto: str) -> str:
+    """Lee ``[project].version`` sin ``tomllib``.
+
+    ``tomllib`` llegó en Python 3.11 y este paquete sigue declarando 3.10.
+    El workflow de publicación corre en 3.12 y sí usa ``tomllib``.
+    """
+    en_project = False
+    for linea in texto.splitlines():
+        limpia = linea.strip()
+        if limpia.startswith("[") and limpia.endswith("]"):
+            en_project = limpia == "[project]"
+            continue
+        if not en_project or not limpia.startswith("version") or "=" not in limpia:
+            continue
+        valor = limpia.split("=", 1)[1].strip()
+        if len(valor) >= 2 and valor[0] == valor[-1] and valor[0] in {'"', "'"}:
+            return valor[1:-1]
+    raise AssertionError("pyproject.toml no tiene [project].version")
 
 
 @pytest.fixture(scope="module")
@@ -30,12 +49,8 @@ def servidor() -> dict:
 def test_las_tres_versiones_concuerdan(servidor):
     """server.json (dos veces) y pyproject. Si se separan, el registro publica
     una entrada que apunta a una versión distinta de la que se subió."""
-    proyecto = tomllib.loads((RAIZ / "pyproject.toml").read_text(encoding="utf-8"))
-    assert (
-        proyecto["project"]["version"]
-        == servidor["version"]
-        == servidor["packages"][0]["version"]
-    )
+    version = _version_de_pyproject((RAIZ / "pyproject.toml").read_text(encoding="utf-8"))
+    assert version == servidor["version"] == servidor["packages"][0]["version"]
 
 
 def test_la_version_del_paquete_es_la_del_modulo(servidor):

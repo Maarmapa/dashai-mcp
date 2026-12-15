@@ -16,10 +16,31 @@ It gives an agent the same surface dashAI gives a person through its GUI: look a
 
 ## Status
 
-**v0.2.2 — verified against a running dashAI 0.9.7.post1.** Deterministic tests
-(including the predict two-step path) plus live runs: `dashai_train_model` →
-`dashai_job_status` → `dashai_get_run` with metrics, and `dashai_predict` →
-`dashai_job_status` finished.
+**v0.3.2 — for dashAI 0.11.0.** `dashai_train_model` sends `column_roles` and
+`evaluation_strategy`, which that release requires, and it no longer sends
+`input_columns` / `output_columns` (`ModelSessionParams` uses `extra=forbid`).
+`dashai_server_info` reads `/api/v1/openapi.json` and reports
+`compatibility.status` (`ok`, `mismatch`, or `unknown`).
+
+**Older dashAI releases do not train with this package.**
+
+| dashAI | What `POST /model-session/` expects | v0.3.2 |
+|---|---|---|
+| 0.9.7.post1 | `input_columns` / `output_columns`. No `evaluation_strategy`. v0.3.1 was verified end to end against this release. | Session body is rejected. Stay on **0.3.1**. |
+| 0.10.0 | The old column fields, and `evaluation_strategy` is required. | Session body is rejected. There is no published package that trains against 0.10. |
+| 0.11.0 | `column_roles` and `evaluation_strategy`. The old column fields are refused. | This is the release v0.3.2 speaks. |
+
+Read tools (list, describe, job status, get run) keep the same GET paths.
+The tables under this heading are the 0.9.7.post1 live runs. They are a
+record of that release, not a 0.11.0 leaderboard.
+
+Checked on 2026-12-14 against dashAI **0.11.0** from PyPI, in a scratch
+data directory: `scripts/smoke_live.py --train` on the seeded `students`
+dataset. `dashai_train_model` created the session, the run and the job;
+the job finished; `dashai_predict` and `dashai_get_prediction` finished.
+`dashai_server_info` reported `compatibility.status = ok`. That check
+confirms the path. It is not a new leaderboard: the picker included
+`exam_score`, which leaks `placement_status`.
 
 ### Live tabular run (seed `students`)
 
@@ -76,7 +97,92 @@ In your MCP client configuration:
 }
 ```
 
-dashAI has to be running separately (`dashai`, or the desktop app). It is looked up at `http://localhost:8000` by default.
+dashAI has to be running separately (`dashai`, or the desktop app). It is looked up at `http://localhost:8000` by default. This server does not take an API token: dashAI's API has no user login. Do not paste secrets into these snippets. If a client template shows a token field, leave the placeholder `TU_TOKEN` and do not commit a real value.
+
+## Instalar en tu cliente
+
+Transporte de este paquete: **stdio**. No publica una URL. ChatGPT, en conectores y en Developer mode, solo acepta servidores remotos por HTTP. Para usarlo ahí hace falta un puente que exponga este proceso como Streamable HTTP, y una URL que tú controles. No hay URL remota en este repositorio. No apuntes `DASHAI_ALLOW_REMOTE=1` a un dashAI alcanzable desde internet: la API no autentica.
+
+### Claude Code
+
+```bash
+claude mcp add --transport stdio --scope user dashai -- dashai-mcp
+```
+
+Para fijar el backend local:
+
+```bash
+claude mcp add --transport stdio --scope user -e DASHAI_BASE_URL=http://localhost:8000 dashai -- dashai-mcp
+```
+
+### Claude Desktop
+
+Archivo `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`, Windows: `%APPDATA%\Claude\claude_desktop_config.json`). Reinicia la app completa después de guardarlo.
+
+```json
+{
+  "mcpServers": {
+    "dashai": {
+      "command": "dashai-mcp",
+      "args": [],
+      "env": {
+        "DASHAI_BASE_URL": "http://localhost:8000"
+      }
+    }
+  }
+}
+```
+
+### ChatGPT
+
+No hay snippet de URL. Conectores y Developer mode hablan Streamable HTTP con un servidor remoto. Este paquete es solo stdio. Un puente (por ejemplo un proxy MCP en una máquina tuya) tendría esta forma, con una URL que el puente te dé. El placeholder no es una URL de este proyecto:
+
+```json
+{
+  "mcpServers": {
+    "dashai": {
+      "type": "http",
+      "url": "https://TU_PUENTE.example/mcp"
+    }
+  }
+}
+```
+
+### Cursor
+
+`.cursor/mcp.json` en el proyecto, o la config global de MCP:
+
+```json
+{
+  "mcpServers": {
+    "dashai": {
+      "command": "dashai-mcp",
+      "args": [],
+      "env": {
+        "DASHAI_BASE_URL": "http://localhost:8000"
+      }
+    }
+  }
+}
+```
+
+### Grok
+
+En `~/.grok/config.toml`, o en `.grok/config.toml` del proyecto, para un agente que hable MCP. stdio:
+
+```toml
+[mcp_servers.dashai]
+command = "dashai-mcp"
+args = []
+env = { DASHAI_BASE_URL = "http://localhost:8000" }
+```
+
+Streamable HTTP, solo si ya tienes un puente y una URL. Este paquete no la trae:
+
+```toml
+[mcp_servers.dashai]
+url = "https://TU_PUENTE.example/mcp"
+```
 
 ## Tools
 
@@ -196,8 +302,10 @@ server actually calls: are the endpoints still there, and does
 `POST /model-session/` require fields this server does not send? The verdict
 comes back as `compatibility.status` — `ok`, `mismatch` (with the exact
 differences named) or `unknown` (schema unreadable; everything else may
-still work). The case it exists for is real: dashAI's development branch
-already adds an `evaluation_strategy` field to model sessions.
+still work). On dashAI 0.11.0 the session requires `column_roles` and
+`evaluation_strategy`; this server sends both. On 0.10.0 and 0.9.7.post1
+the same check reports `mismatch`, because those releases still want
+`input_columns` / `output_columns`.
 
 ## A note on the SDK
 

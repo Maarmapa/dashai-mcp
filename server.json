@@ -3,7 +3,7 @@
   "name": "io.github.Maarmapa/dashai-mcp",
   "title": "dashAI (unofficial)",
   "description": "Train, track and query models on a running dashAI instance. Read-oriented, no delete tools.",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "repository": {
     "url": "https://github.com/Maarmapa/dashai-mcp",
     "source": "github"
@@ -12,7 +12,7 @@
     {
       "registryType": "pypi",
       "identifier": "dashai-mcp",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "transport": {
         "type": "stdio"
       },
