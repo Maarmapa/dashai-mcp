@@ -34,6 +34,14 @@ Read tools (list, describe, job status, get run) keep the same GET paths.
 The tables under this heading are the 0.9.7.post1 live runs. They are a
 record of that release, not a 0.11.0 leaderboard.
 
+Checked on 2026-12-14 against dashAI **0.11.0** from PyPI, in a scratch
+data directory: `scripts/smoke_live.py --train` on the seeded `students`
+dataset. `dashai_train_model` created the session, the run and the job;
+the job finished; `dashai_predict` and `dashai_get_prediction` finished.
+`dashai_server_info` reported `compatibility.status = ok`. That check
+confirms the path. It is not a new leaderboard: the picker included
+`exam_score`, which leaks `placement_status`.
+
 ### Live tabular run (seed `students`)
 
 Public dashAI seed only. Target `placement_status` (~83% majority).  
