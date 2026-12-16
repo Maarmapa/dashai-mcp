@@ -99,6 +99,15 @@ In your MCP client configuration:
 
 dashAI has to be running separately (`dashai`, or the desktop app). It is looked up at `http://localhost:8000` by default. This server does not take an API token: dashAI's API has no user login. Do not paste secrets into these snippets. If a client template shows a token field, leave the placeholder `TU_TOKEN` and do not commit a real value.
 
+## Claude Desktop extension (.mcpb) and Claude plugin
+
+Two more ways to install, both described in [docs/USAGE.md](docs/USAGE.md):
+
+- **Desktop extension (`.mcpb`).** `manifest.json` (MCPB manifest_version 0.4, `server.type: "uv"`) packs into a bundle you install in Claude Desktop by double-clicking it. uv resolves the Python dependencies for your platform from `pyproject.toml` and `uv.lock`. Build it with `npx @anthropic-ai/mcpb pack . dashai-mcp-0.3.2.mcpb`.
+- **Claude plugin (`plugin/`).** Anthropic's directory no longer takes MCPB submissions; it lists local servers inside a plugin. `plugin/` runs the PyPI release pinned by `plugin/uv.lock`, with the `uv run --frozen` command the directory's checklist prescribes. `claude plugin validate ./plugin` passes.
+
+Neither is listed in, or approved for, Anthropic's directory. Both are prepared for review.
+
 ## Instalar en tu cliente
 
 Transporte de este paquete: **stdio**. No publica una URL. ChatGPT, en conectores y en Developer mode, solo acepta servidores remotos por HTTP. Para usarlo ahí hace falta un puente que exponga este proceso como Streamable HTTP, y una URL que tú controles. No hay URL remota en este repositorio. No apuntes `DASHAI_ALLOW_REMOTE=1` a un dashAI alcanzable desde internet: la API no autentica.
@@ -310,6 +319,14 @@ the same check reports `mismatch`, because those releases still want
 ## A note on the SDK
 
 Requires the MCP Python SDK **2.x**. Version 2.0 removed `mcp.server.fastmcp`; it is now `mcp.server.mcpserver.MCPServer`, and annotations are `ToolAnnotations` objects instead of dictionaries. Most tutorials still show the 1.x API.
+
+## Privacy Policy
+
+dashai-mcp collects nothing and has no telemetry. It sends HTTP requests only to the dashAI backend you configure (`DASHAI_BASE_URL`, default `http://localhost:8000`) and refuses non-local hosts unless `DASHAI_ALLOW_REMOTE=1`. Tool results, including up to ~10 sample rows from `dashai_describe_dataset`, go to your MCP client. Full policy: [PRIVACY.md](PRIVACY.md).
+
+## How this is built
+
+AI-first: the maintainer works with coding agents and GenAI platforms (Claude and others) rather than hand-coding from scratch. Changes are verified with the unit tests in `tests/`, live smoke runs against a real dashAI (`scripts/smoke_live.py`), MCPJam evals (36/36 iterations across three of the maintainer's MCP servers on 2026-12-15, 12/12 for this one) and human review before merge.
 
 ## License
 
