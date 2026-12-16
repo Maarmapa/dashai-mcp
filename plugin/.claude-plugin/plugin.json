@@ -1,0 +1,37 @@
+{
+  "name": "dashai-mcp",
+  "displayName": "dashAI (unofficial)",
+  "version": "0.3.2",
+  "description": "Explore datasets, train models and read metrics on your local dashAI ML workbench. Read-mostly; no delete tools. Unofficial.",
+  "author": {
+    "name": "Mario Arturo Maldonado Parra (Maarmapa)",
+    "url": "https://github.com/Maarmapa"
+  },
+  "homepage": "https://github.com/Maarmapa/dashai-mcp",
+  "repository": "https://github.com/Maarmapa/dashai-mcp",
+  "license": "MIT",
+  "keywords": [
+    "dashai",
+    "machine-learning",
+    "ml",
+    "training",
+    "datasets",
+    "local"
+  ],
+  "network": {
+    "hosts": [
+      "localhost",
+      "127.0.0.1",
+      "pypi.org",
+      "files.pythonhosted.org"
+    ]
+  },
+  "userConfig": {
+    "dashai_base_url": {
+      "type": "string",
+      "title": "dashAI backend URL",
+      "description": "URL of your local dashAI backend. Non-local hosts are refused because dashAI's API has no authentication.",
+      "default": "http://localhost:8000"
+    }
+  }
+}
