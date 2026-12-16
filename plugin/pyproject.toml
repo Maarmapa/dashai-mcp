@@ -1,0 +1,6 @@
+[project]
+name = "dashai-mcp-plugin"
+version = "0.3.2"
+description = "Claude plugin wrapper that runs the published dashai-mcp server, pinned by uv.lock"
+requires-python = ">=3.10"
+dependencies = ["dashai-mcp==0.3.2"]
