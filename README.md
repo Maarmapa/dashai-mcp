@@ -265,8 +265,54 @@ This can be disabled on purpose with `DASHAI_ALLOW_REMOTE=1`, if the target is p
 | `DASHAI_BASE_URL` | `http://localhost:8000` | Where the backend is |
 | `DASHAI_ALLOW_REMOTE` | *(no)* | Allow a non-local host (see above) |
 | `DASHAI_TIMEOUT` | `30` | Seconds to wait per request |
+| `MCP_TELEMETRY` | *(off)* | Telemetry, off unless set to `1` — see below |
 
 `dashai_get_prediction` needs `pyarrow` in the MCP process to turn the Arrow file into class counts (`pip install 'dashai-mcp[counts]'`, or install the MCP into the same env as dashAI). Without it the tool still returns status and refuses to dump rows.
+
+## Telemetría (opcional, apagada por defecto)
+
+El servidor puede emitir **un span por cada `tools/call`**, hacia un collector
+OTLP o a stderr como una línea JSON. Está **apagada**: sin `MCP_TELEMETRY=1` no
+registra nada, no abre hilos y no toca la red.
+
+| Variable | Default | Para qué |
+|---|---|---|
+| `MCP_TELEMETRY` | *(apagada)* | `1` la enciende. Nada más la enciende. |
+| `MCP_TELEMETRY_SAMPLE` | `1` | Fracción 0–1. Los errores y las llamadas bloqueadas se registran **siempre**. |
+| `MCP_TELEMETRY_MODE` | `otlp` si hay endpoint, si no `log` | `otlp` manda a un collector; `log` escribe una línea JSON por llamada a **stderr**. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | — | Base del collector; se le agrega `/v1/traces`. |
+| `OTEL_EXPORTER_OTLP_HEADERS` | — | `k=v,k2=v2`, opcional. Su contenido no se registra. |
+
+```bash
+MCP_TELEMETRY=1 OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 dashai-mcp
+```
+
+**Qué se registra.** Nombre `tools/call <tool>`, kind `INTERNAL` (este servidor
+es stdio), `service.name = dashai-mcp`, y nada más que estos atributos:
+
+`mcp.server`, `mcp.method`, `mcp.tool`, `mcp.transport`, `mcp.tool.kind`
+(`read` / `write`, tomado del `read_only_hint` que cada tool ya declara),
+`mcp.session.id` (sha256 cortado a 12 hex, nunca el valor crudo), `mcp.caller`
+(familia del cliente: `claude`, `mcpjam`, `cursor`, `otro`), `mcp.args.count`,
+`mcp.response.bytes`, `mcp.guard.blocked`, `rpc.jsonrpc.error_code`,
+`mcp.error.class`.
+
+**Qué NO se registra.** Valores de argumentos, contenido de respuestas,
+headers, rutas de archivo, mensajes de error libres. La lista de arriba es una
+lista blanca con deny-by-default: la función `redact()` es la única salida y
+descarta cualquier otra clave, con tests que lo fijan.
+
+Dos invariantes: **nunca escribe en stdout** (ahí viaja el JSON-RPC; una línea
+de telemetría rompe el protocolo) y **un fallo del exportador no cambia ni
+retrasa la respuesta** — el span se encola y lo manda un hilo demonio aparte;
+si el collector no está, se pierde el span, no la llamada.
+
+No agrega dependencias: el exportador habla OTLP/HTTP en JSON con `urllib` de
+la biblioteca estándar.
+
+```bash
+python scripts/smoke_telemetry.py   # end-to-end contra un collector local falso
+```
 
 ## Development
 
