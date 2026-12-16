@@ -27,7 +27,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from . import __version__, client
+from . import __version__, client, telemetry
 from .client import DashAIError
 from .config import base_url
 
@@ -1222,6 +1222,9 @@ def _pick_output_column(names: List[str], preferred: Optional[str]) -> Optional[
 
 def main() -> None:
     """Entry point. stdio transport: dashAI is local and unauthenticated."""
+    # Telemetría apagada por defecto: sin MCP_TELEMETRY=1 esto no registra
+    # nada, no abre hilos y no toca la red. Ver dashai_mcp/telemetry.py.
+    telemetry.install(mcp, service_version=__version__)
     mcp.run(transport="stdio")
 
 
