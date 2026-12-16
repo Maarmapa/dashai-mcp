@@ -1,0 +1,24 @@
+# Keep the bundle to what `uv run` needs: manifest, icon, entry point,
+# package source, pyproject.toml, uv.lock, README, LICENSE, PRIVACY.md.
+.git/
+.github/
+.venv/
+.venv*/
+venv*/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+tests/
+scripts/
+docs/
+plugin/
+server.json
+*.mcpb
+.DS_Store
+.gitignore
+.mcpbignore

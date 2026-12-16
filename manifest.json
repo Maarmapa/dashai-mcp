@@ -1,0 +1,105 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/dist/mcpb-manifest-v0.4.schema.json",
+  "manifest_version": "0.4",
+  "name": "dashai-mcp",
+  "display_name": "dashAI (unofficial)",
+  "version": "0.3.2",
+  "description": "Explore datasets, train models and read metrics on your local dashAI ML workbench. Read-mostly; no delete tools.",
+  "long_description": "Unofficial, independent MCP server for dashAI (https://github.com/DashAISoftware/DashAI), the open source machine learning workbench. It talks to a dashAI backend running on your own machine (default http://localhost:8000) and gives Claude ten tools: check the server, list and describe datasets, list available models/metrics/tasks, train a model as a queued job, follow job status, list runs, read run metrics, run a prediction and read prediction class counts (never individual rows).\n\nSafety: eight tools only read. Two tools (train, predict) add records to dashAI. No tool deletes anything. dashAI's API has no authentication, so the server refuses non-local backends. It collects no data and sends nothing anywhere except your dashAI backend.\n\nRequires a running dashAI 0.11.0 backend (pip install dashai==0.11.0, then run DashAI). Not affiliated with dashAI or Anthropic.",
+  "author": {
+    "name": "Mario Arturo Maldonado Parra (Maarmapa)",
+    "url": "https://github.com/Maarmapa"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Maarmapa/dashai-mcp"
+  },
+  "homepage": "https://github.com/Maarmapa/dashai-mcp",
+  "documentation": "https://github.com/Maarmapa/dashai-mcp/blob/main/docs/USAGE.md",
+  "support": "https://github.com/Maarmapa/dashai-mcp/issues",
+  "icon": "icon.png",
+  "server": {
+    "type": "uv",
+    "entry_point": "server/main.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "server/main.py"],
+      "env": {
+        "DASHAI_BASE_URL": "${user_config.dashai_base_url}",
+        "DASHAI_TIMEOUT": "${user_config.timeout_seconds}"
+      }
+    }
+  },
+  "user_config": {
+    "dashai_base_url": {
+      "type": "string",
+      "title": "dashAI backend URL",
+      "description": "URL of your local dashAI backend. Non-local hosts are refused because dashAI's API has no authentication.",
+      "default": "http://localhost:8000",
+      "required": false
+    },
+    "timeout_seconds": {
+      "type": "number",
+      "title": "Request timeout (seconds)",
+      "description": "Seconds to wait for each HTTP request to dashAI. Training and prediction are queued jobs and are never waited on.",
+      "default": 30,
+      "min": 1,
+      "max": 600,
+      "required": false
+    }
+  },
+  "tools": [
+    {
+      "name": "dashai_server_info",
+      "description": "Check that dashAI is running: dataset and run counts, queue state and an API compatibility check (read-only)."
+    },
+    {
+      "name": "dashai_list_datasets",
+      "description": "List the datasets loaded in dashAI (read-only)."
+    },
+    {
+      "name": "dashai_describe_dataset",
+      "description": "Columns, types, statistics and an optional ~10-row sample of a dataset (read-only)."
+    },
+    {
+      "name": "dashai_list_components",
+      "description": "List available models, metrics, tasks and optimizers, with exact names (read-only)."
+    },
+    {
+      "name": "dashai_train_model",
+      "description": "Train a model on a dataset. Creates a model session, run and queued job in dashAI and returns job_id and run_id (writes, non-destructive)."
+    },
+    {
+      "name": "dashai_job_status",
+      "description": "Status of a queued training or prediction job (read-only)."
+    },
+    {
+      "name": "dashai_list_runs",
+      "description": "List recorded training runs, to compare models (read-only)."
+    },
+    {
+      "name": "dashai_get_run",
+      "description": "Configuration and train/validation/test metrics of a run (read-only)."
+    },
+    {
+      "name": "dashai_predict",
+      "description": "Run a prediction with the model of a finished run. Creates a prediction and queued job in dashAI (writes, non-destructive)."
+    },
+    {
+      "name": "dashai_get_prediction",
+      "description": "Class counts of a finished prediction; never returns individual rows (read-only)."
+    }
+  ],
+  "tools_generated": false,
+  "keywords": ["dashai", "machine-learning", "ml", "automl", "training", "datasets", "local", "mcp"],
+  "license": "MIT",
+  "privacy_policies": [
+    "https://github.com/Maarmapa/dashai-mcp/blob/main/PRIVACY.md"
+  ],
+  "compatibility": {
+    "platforms": ["darwin", "win32"],
+    "runtimes": {
+      "python": ">=3.10"
+    }
+  }
+}
